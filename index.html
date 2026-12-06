@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MichiFit</title>
 <!--
+  MichiFit v3.5.1 · 2026-12-06
+  Cambios respecto a v3.5:
+  - Progreso > Resumen y Semana vs semana: colores del estilo nuevo (barras verdes, dias hechos
+    en lima, etiquetas lima / gris / ambar); quedaban colores morados del diseno anterior.
+  - Progreso > Cuerpo: tocar otra vez el musculo seleccionado (figura o lista) lo quita;
+    tocar fuera de los musculos tambien; boton x en la tarjeta del musculo; la seleccion
+    se limpia al salir de la pestana Cuerpo o de Progreso.
+
   MichiFit v3.5 · 2026-12-06
   Cambios respecto a v3.4:
   - Estetica nueva estilo deportivo (claro por defecto, oscuro opcional): fuentes Oswald + Inter,
@@ -246,15 +254,15 @@ textarea.txt-in{min-height:60px;resize:vertical}
 .mb{display:flex;align-items:center;gap:8px;min-height:22px}
 .mb .l{width:86px;font-size:13px;font-weight:700;flex-shrink:0}
 .mb .tr{flex:1;height:10px;border-radius:5px;background:var(--soft)}
-.mb .tr i{display:block;height:10px;border-radius:5px;background:#5B3DF5}
+.mb .tr i{display:block;height:10px;border-radius:5px;background:var(--acc)}
 .mb .tr i.w{background:#C27A00}
 .mb .v{width:62px;text-align:right;font-family:var(--f-d);font-size:13px;font-weight:700}
 .cmp{display:flex;align-items:center;gap:6px;min-height:22px}
 .cmp .a,.cmp .b{width:30px;font-family:var(--f-d);font-size:13px;font-weight:700}
 .cmp .a{text-align:right;color:var(--muted)}
 .cmp .n{width:78px;text-align:center;font-size:12px;font-weight:700}
-.cmp .trk i{background:#5B3DF5}
-.cmp .trk.l i{background:#A9A3C2;opacity:1}
+.cmp .trk i{background:var(--acc)}
+.cmp .trk.l i{background:var(--muted);opacity:.55}
 /* Navegacion */
 nav.bar{position:fixed;left:0;right:0;bottom:var(--vb,0px);z-index:20;background:var(--nav);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(max(env(safe-area-inset-bottom,0px),16px) + 14px) max(8px,env(safe-area-inset-left,0px));box-shadow:0 -4px 16px rgba(20,10,60,.06)}
 nav.bar .in{max-width:520px;margin:0 auto;display:flex;justify-content:space-around}
@@ -355,6 +363,8 @@ h1{font-family:var(--f-d);text-transform:uppercase;letter-spacing:.01em}
 .mrw{width:100%;display:flex;align-items:center;gap:10px;min-height:44px;border:none;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer;padding:4px 0;font-size:14px}
 .mrw i{width:12px;height:12px;border-radius:50%;flex-shrink:0}
 .mrw.on{font-weight:800}
+.czx{width:44px;height:44px;margin:-10px -10px -10px 0;border:none;background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;flex-shrink:0}
+.czx:active{background:var(--soft)}
 .cred{font-size:12px;line-height:1.5;color:var(--muted)}
 .cred b{color:var(--ink)}
 .hero .pill{background:var(--soft);color:var(--ink)}
@@ -372,7 +382,7 @@ h1{font-family:var(--f-d);text-transform:uppercase;letter-spacing:.01em}
 <script>
 (function(){
 'use strict';
-var ENV='prod', START='2026-11-02', SEMANAS=9, LS=ENV==='qa'?'michifit-qa':'michifit-v2', TRANS=180, ATAJO='Descanso MichiFit', VER='v3.5';
+var ENV='prod', START='2026-11-02', SEMANAS=9, LS=ENV==='qa'?'michifit-qa':'michifit-v2', TRANS=180, ATAJO='Descanso MichiFit', VER='v3.5.1';
 /* ====== Rutina Nov-Dic 2026 ====== */
 var DIAS=['dom','lun','mar','mie','jue','vie','sab'];
 var CORTO={lun:'Lun',mar:'Mar',mie:'Mié',jue:'Jue',vie:'Vie',sab:'Sáb'};
@@ -917,7 +927,7 @@ function act(a,v){
  var ex=exActual(),d=ex&&ex.k!=='cardio'?draft(ex):(ex?draft(ex):null);
  if(a!=='borrar')S.del=null;
  switch(a){
- case 'nav':irA(v);break;
+ case 'nav':S.czSel=null;irA(v);break;
  case 'ver':S.soloVer=true;S.dia=v;S.sem=S.semTab||semSugerida();S.draft={};S.recOpen=false;S.ejOpen=true;S.view='hoy';S.sh=null;S.conf=null;window.scrollTo(0,0);break;
  case 'dia':S.soloVer=false;var s0=S.ses[hoy()];if(s0&&seriesDe(s0)>0&&s0.dia!==v)return;S.dia=v;S.sem=S.semTab||semSugerida();if(s0&&!seriesDe(s0)){s0.dia=v;s0.sem=S.sem;s0.gym=S.gymSel||gymDef();guardar();}S.draft={};S.recOpen=false;S.ejOpen=true;irA('hoy');break;
  case 'continuar':S.soloVer=false;initDia();irA('hoy');break;
@@ -979,7 +989,7 @@ function act(a,v){
  case 'foto-quitar':var exf=exActual();if(exf){var kf=nrm(nombreDe(S.dia,exf));delete S.fotos[kf];idbDel('foto:'+kf);toast('Foto quitada');}break;
  case 'resp-fotos':S.cfg.respFotos=S.cfg.respFotos===false;guardarCfg();break;
  case 'cz-modo':S.czModo=v;break;
- case 'cz-sel':S.czSel=v;break;
+ case 'cz-sel':S.czSel=(S.czSel===v||!v)?null:v;break;
  case 'rest-voy':if(faltaRir()){S.rest.min=false;guardarRest();sonido('aviso');toast('Marca tu RIR (reps en reserva) antes de seguir.');break;}if(S.rest&&S.rest.soloCal){terminarDescanso(false);break;}var rv=S.rest;if(rv&&rv.min&&S.view==='ej'&&R[S.dia]&&rv.fecha===hoy()){var dst=destDescanso(rv),exv=R[S.dia].ej[S.ex];if(exv&&S.ex!==rv.exIdx&&S.ex!==dst&&!completo(exv,itemHoy(exv))){S.sh='voy';break;}}terminarDescanso(true);break;
  case 'voy-este':S.sh=null;terminarDescanso(false);window.scrollTo(0,0);break;
  case 'voy-sig':S.sh=null;terminarDescanso(true);break;
@@ -995,7 +1005,7 @@ function act(a,v){
  case 'restaurar-ej':delete S.swaps[v];guardar();break;
  case 'probar':sonido('fin');break;
  case 'toggle':S.open[v]=!S.open[v];break;
- case 'ptab':S.progTab=v;break;
+ case 'ptab':if(S.progTab!==v)S.czSel=null;S.progTab=v;break;
  case 'semv':S.semView=clampSem((S.semView||semBase())+(+v));break;
  case 'pc':var inp=document.getElementById('in-pc');var kg=num(inp&&inp.value);if(kg<20||kg>250){toast('Escribe tu peso en kg, por ejemplo 59.4','err');return;}S.pesos[hoy()]=kg;guardar();toast('Peso guardado: '+fmt(kg)+' kg');break;
  case 'respaldar':respaldar();return;
@@ -1286,9 +1296,9 @@ function vProg(){
  if(S.progTab==='cuerpo'){h+=vCuerpo(w,plan,vol);return h;}
  if(S.progTab==='res'){
   var cerrada=w<semBase()||st.nd>=6,rango=st.desde?esc(fechaCorta(st.desde))+(st.hasta!==st.desde?' – '+esc(fechaCorta(st.hasta)):''):'sin entrenos aún',full=st.nd>=6,dif=st.series-prev.series;
-  h+='<div class="recap"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><div style="font-size:11px;font-weight:800;letter-spacing:.14em;color:#C9BEFF">TU SEMANA '+w+' · '+rango.toUpperCase()+'</div><div class="d" style="font-size:48px;font-weight:800;line-height:.95">'+st.nd+' de 6</div><div style="font-size:13px;font-weight:600;color:#DCD6F2">'+(full?'sesiones completas':'sesiones')+'</div></div>'+michi(full?'fiesta':st.nd?'banda':'coach',96)+'</div>';
-  h+='<div class="row" style="justify-content:space-between;flex-wrap:nowrap">';ORDEN.forEach(function(dk){var ok=!!st.dias[dk],c=DC[dk];h+='<span title="'+esc(R[dk].nombre)+'" style="width:34px;height:34px;border-radius:17px;background:'+(ok?c[0]:'transparent')+';border:2px solid '+c[1]+';color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-weight:800;font-size:12px">'+(ok?ic('chk',14,3):LETRA[dk])+'</span>';});h+='</div>';
-  h+='<div class="row"><span class="stk" style="background:#FFC24B;color:#3A2600;transform:rotate(-3deg)">'+st.series+' series</span><span class="stk" style="background:#7EDDB4;color:#0D3B28;transform:rotate(2deg)">'+hm(st.min)+'</span>'+(w>1&&prev.ses.length&&cerrada?'<span class="stk" style="background:#FF8FB1;color:#4A0E22;transform:rotate(-1deg)">'+(dif>=0?'+':'')+dif+' series vs sem. '+(w-1)+'</span>':!cerrada?'<span class="stk" style="background:#C9BEFF;color:#1F1B33;transform:rotate(-1deg)">'+(6-st.nd)+' días por hacer</span>':'')+'</div></div>';
+  h+='<div class="recap"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><div style="font-size:11px;font-weight:800;letter-spacing:.14em;color:#5BE37D">TU SEMANA '+w+' · '+rango.toUpperCase()+'</div><div class="d" style="font-size:48px;font-weight:800;line-height:.95">'+st.nd+' de 6</div><div style="font-size:13px;font-weight:600;color:#B9C7BE">'+(full?'sesiones completas':'sesiones')+'</div></div>'+michi(full?'fiesta':st.nd?'banda':'coach',96)+'</div>';
+  h+='<div class="row" style="justify-content:space-between;flex-wrap:nowrap">';ORDEN.forEach(function(dk){var ok=!!st.dias[dk],c=DC[dk];h+='<span title="'+esc(R[dk].nombre)+'" style="width:34px;height:34px;border-radius:17px;background:'+(ok?'#5BE37D':'transparent')+';border:2px solid '+(ok?'#5BE37D':'#4F5E55')+';color:'+(ok?'#072212':'#B9C7BE')+';display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-weight:800;font-size:12px">'+(ok?ic('chk',14,3):LETRA[dk])+'</span>';});h+='</div>';
+  h+='<div class="row"><span class="stk" style="background:#5BE37D;color:#072212;transform:rotate(-3deg)">'+st.series+' series</span><span class="stk" style="background:#E7EEE9;color:#0F1A14;transform:rotate(2deg)">'+hm(st.min)+'</span>'+(w>1&&prev.ses.length&&cerrada?'<span class="stk" style="background:#E7EEE9;color:#0F1A14;transform:rotate(-1deg)">'+(dif>=0?'+':'')+dif+' series vs sem. '+(w-1)+'</span>':!cerrada?'<span class="stk" style="background:#FFB020;color:#3A2600;transform:rotate(-1deg)">'+(6-st.nd)+' días por hacer</span>':'')+'</div></div>';
   h+='<div class="card col"><div class="row" style="justify-content:space-between"><h2 class="d" style="font-size:18px;font-weight:700">Series por músculo</h2><span class="eb">Hechas / plan</span></div>';
   keys.forEach(function(m){var a=vol[m]||0,p=plan[m],sh=cerrada&&a<p-0.01;h+='<div class="mb"><span class="l">'+MUS[m]+'</span><span class="tr"><i class="'+(sh?'w':'')+'" style="width:'+Math.min(100,a/p*100).toFixed(0)+'%"></i></span><span class="v num" style="'+(sh?'color:var(--wfg)':'')+'">'+f1(a)+'/'+f1(p)+'</span></div>';});
   h+=(cerrada?'':'<div class="note muted">Semana en curso: las barras se llenan conforme entrenas.</div>')+'<div class="note muted">Las series indirectas cuentan la mitad (ej. press banca = 0.5 para tríceps). Referencia: unas 10 series por músculo a la semana.</div></div>';
@@ -1301,7 +1311,7 @@ function vProg(){
   h+='<div class="card col"><h2 class="d" style="font-size:18px;font-weight:700">Peso corporal de hoy</h2><div class="note muted">En ayunas, después del baño, 3-4 veces por semana.'+(ult?' Último: '+fmt(S.pesos[ult])+' kg ('+esc(fechaCorta(ult))+').':'')+'</div><div class="row"><label class="sr" for="in-pc">Peso en kg</label><input class="inline-in num" id="in-pc" type="number" inputmode="decimal" step="0.1" placeholder="'+(ult?fmt(S.pesos[ult]):'59.1')+'" value="'+(S.pesos[hoy()]?fmt(S.pesos[hoy()]):'')+'"><span style="font-weight:700">kg</span><button type="button" class="btn2" data-act="pc">Guardar</button></div></div>';
  }else{
   var vp=volSem(w-1),mx=1;keys.forEach(function(m){mx=Math.max(mx,vol[m]||0,vp[m]||0);});
-  h+='<div class="recap" style="flex-direction:row;align-items:center"><div style="flex:1;display:flex;flex-direction:column;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#C4BEDA">SEMANA '+(w-1>0?w-1:'—')+'</span><span class="d num" style="font-size:42px;font-weight:800;color:#C4BEDA;line-height:1">'+prev.series+'</span><span style="font-size:11px;color:#C4BEDA">series · '+hm(prev.min)+'</span></div><span style="font-size:12px;font-weight:800;color:#C4BEDA">vs</span><div style="flex:1;display:flex;flex-direction:column;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#C9BEFF">SEMANA '+w+'</span><span class="d num" style="font-size:42px;font-weight:800;line-height:1">'+st.series+'</span><span style="font-size:11px;color:#DCD6F2">series · '+hm(st.min)+'</span></div></div>';
+  h+='<div class="recap" style="flex-direction:row;align-items:center"><div style="flex:1;display:flex;flex-direction:column;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#8FA197">SEMANA '+(w-1>0?w-1:'—')+'</span><span class="d num" style="font-size:42px;font-weight:800;color:#8FA197;line-height:1">'+prev.series+'</span><span style="font-size:11px;color:#8FA197">series · '+hm(prev.min)+'</span></div><span style="font-size:12px;font-weight:800;color:#8FA197">vs</span><div style="flex:1;display:flex;flex-direction:column;align-items:center"><span style="font-size:10px;font-weight:800;letter-spacing:.1em;color:#5BE37D">SEMANA '+w+'</span><span class="d num" style="font-size:42px;font-weight:800;line-height:1">'+st.series+'</span><span style="font-size:11px;color:#B9C7BE">series · '+hm(st.min)+'</span></div></div>';
   h+='<div class="card col"><div class="eb" style="text-align:center">Series por músculo</div>';
   keys.forEach(function(m){var a=vp[m]||0,b=vol[m]||0;h+='<div class="cmp"><span class="a num">'+f1(a)+'</span><span class="trk l"><i style="width:'+(a/mx*100).toFixed(0)+'%"></i></span><span class="n">'+MUS[m]+'</span><span class="trk"><i style="width:'+(b/mx*100).toFixed(0)+'%"></i></span><span class="b num">'+f1(b)+'</span></div>';});
   h+='</div>';
@@ -1353,8 +1363,8 @@ function vCuerpo(w,plan,vol){
  h+='<div class="cz-wrap"><canvas class="cz" id="cz-f" width="300" height="600" role="img" aria-label="Cuerpo de frente coloreado por músculo"></canvas><canvas class="cz" id="cz-b" width="300" height="600" role="img" aria-label="Cuerpo de espalda coloreado por músculo"></canvas></div>';
  h+='<div class="lg">';CZ_LG[modo].forEach(function(l){h+='<span><i style="background:'+CZ_COL[l[0]]+'"></i>'+l[1]+'</span>';});h+='</div>';
  if(modo==='vol'&&w===semBase())h+='<div class="note muted" style="text-align:center">Lo que llevas desde el lunes: la semana todavía no termina.</div>';
- if(sel&&dat[sel]){var d=dat[sel];h+='<div class="conf" style="border-color:var(--ink)"><div class="row" style="flex-wrap:nowrap"><b style="flex:1;font-size:15px">'+MUS[sel]+'</b><span class="sem" style="background:'+CZ_COL[d.st]+';color:#0F1A14">'+esc(d.lb)+'</span></div><div class="note muted">'+esc(d.txt)+'</div></div>';}
- else h+='<div class="note muted" style="text-align:center">Toca un músculo en la figura o en la lista.</div>';
+ if(sel&&dat[sel]){var d=dat[sel];h+='<div class="conf" style="border-color:var(--ink)"><div class="row" style="flex-wrap:nowrap"><b style="flex:1;font-size:15px">'+MUS[sel]+'</b><span class="sem" style="background:'+CZ_COL[d.st]+';color:#0F1A14">'+esc(d.lb)+'</span><button type="button" class="czx" data-act="cz-sel" data-v="" aria-label="Quitar selección">'+ic('x',18,2.6)+'</button></div><div class="note muted">'+esc(d.txt)+'</div></div>';}
+ else h+='<div class="note muted" style="text-align:center">Toca un músculo en la figura o en la lista. Tócalo otra vez para quitarlo.</div>';
  h+='</div><div class="card" style="padding:4px 14px">';
  Object.keys(MUS).forEach(function(m){var d=dat[m];h+='<button type="button" class="mrw'+(sel===m?' on':'')+'" data-act="cz-sel" data-v="'+m+'"><i style="background:'+CZ_COL[d.st]+'"></i><span style="flex:1">'+MUS[m]+'</span><span class="muted" style="font-size:12px">'+esc(d.lb)+'</span></button>';});
  h+='</div><div class="cred" style="text-align:center">Figura: Z-Anatomy (CC BY-SA 4.0), basada en BodyParts3D © DBCLS.</div>';
@@ -1377,7 +1387,7 @@ function pintarCuerpo(){
 }
 document.addEventListener('click',function(e){var cv=e.target;if(!cv||!cv.classList||!cv.classList.contains('cz'))return;var l=cv.id==='cz-f'?'f':'b',o=CZ[l];if(!o||!o.ok)return;var rc=cv.getBoundingClientRect(),px=Math.floor((e.clientX-rc.left)/rc.width*300),py=Math.floor((e.clientY-rc.top)/rc.height*600);if(px<0||py<0||px>=300||py>=600)return;var best=0;
  for(var dy=-6;dy<=6&&!best;dy+=2)for(var dx=-6;dx<=6&&!best;dx+=2){var xx=px+dx,yy=py+dy;if(xx<0||yy<0||xx>=300||yy>=600)continue;var g=o.ids[yy*300+xx];if(g)best=g;}
- S.czSel=best?CZ_ID[best]:null;render();});
+ var nv=best?CZ_ID[best]:null;S.czSel=(nv&&nv===S.czSel)?null:nv;render();});
 
 /* ====== Descanso, fin y navegacion ====== */
 function vRest(){
