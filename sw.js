@@ -1,7 +1,8 @@
 /* Solo borra caches de su propio ambiente: QA y produccion comparten dominio.
-   MichiFit v3.3 (prod) · service worker: funciona sin internet.
+   MichiFit v3.4 (prod) · service worker: funciona sin internet.
+   v3.4: solo cambia la version del cache (los cambios estan en index.html).
    v3.3: index.html se pide siempre sin cache (cache: 'no-store') para recibir versiones nuevas al instante. */
-var VERSION = 'michifit-prod-v3-3-2026-11-15';
+var VERSION = 'michifit-prod-v3-4-2026-12-06';
 var BASE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'fonts/jakarta-400.woff2', 'fonts/jakarta-500.woff2', 'fonts/jakarta-600.woff2', 'fonts/jakarta-700.woff2', 'fonts/jakarta-800.woff2', 'fonts/outfit-500.woff2', 'fonts/outfit-600.woff2', 'fonts/outfit-700.woff2', 'fonts/outfit-800.woff2'];
 
 self.addEventListener('install', function (e) {
