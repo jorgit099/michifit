@@ -1,0 +1,26 @@
+MichiFit v3.5 · Creditos y licencias de recursos de terceros
+==========================================================
+
+1) Figura del cuerpo (carpeta cuerpo/)
+   - Modelo: Z-Anatomy - The libre 3D atlas of anatomy - CC BY-SA 4.0
+     https://github.com/Z-Anatomy/Models-of-human-anatomy
+   - Basado en: BodyParts3D - The Database Center for Life Science (DBCLS)
+   - Cambios hechos para MichiFit: se rendereo la musculatura en vista de frente y de espalda
+     (lado derecho reflejado al izquierdo), en gris, y se genero un mapa con el grupo muscular
+     de cada pixel (frente_mapa.png, espalda_mapa.png) para colorearlo dentro de la app.
+   - Licencia de estas imagenes derivadas: CC BY-SA 4.0
+     https://creativecommons.org/licenses/by-sa/4.0/
+
+2) Ilustraciones de ejercicios (carpeta ej/)
+   - Everkinetic - open source exercise illustrations - CC BY-SA 4.0
+     https://github.com/everkinetic/data
+   - Cambios hechos para MichiFit: se convirtieron las dos posiciones (relajacion y tension)
+     de cada ejercicio a una sola imagen WebP, lado a lado, con fondo blanco.
+   - Licencia de estas imagenes derivadas: CC BY-SA 4.0
+   - El nombre de archivo es el id de Everkinetic (ej. 0115.webp = "Lunges: Dumbbell").
+
+3) Fuentes (carpeta fonts/)
+   - Oswald (c) The Oswald Project Authors · SIL Open Font License 1.1 (LICENCIA_OSWALD.txt)
+   - Inter (c) The Inter Project Authors · SIL Open Font License 1.1 (LICENCIA_INTER.txt)
+
+Las fotos que tomes tu se guardan solo en tu iPhone (y en tus respaldos si lo eliges).
